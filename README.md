@@ -29,3 +29,31 @@
    elección.
 5. **Posición vs. id.** `ventas[4]` es la venta con `id: 5`. *Decisión:* usar siempre el
    `id` para identificar registros y no el índice.
+
+# Café Origen – Motor de analítica v0.1
+
+Motor de analítica de ventas para Café Origen, tostadora de café de especialidad de Medellín.
+Convierte el historial de ventas (hoy en hojas de cálculo) en respuestas de negocio.
+
+## Cómo ejecutarlo
+Requiere Node.js (versión LTS). No hay dependencias que instalar.
+
+    node src/reporte.js      # reporte completo por consola
+    node src/verificar.js    # compara las versiones con ciclos y con métodos de arreglo
+    node src/explorar.js     # exploración de los datos
+    node src/depuracion.js   # reproduce los errores reportados y su corrección
+
+## Qué preguntas responde
+- ¿Cuánto se vendió en total y cuántas unidades salieron?
+- ¿Cuál fue la venta más grande?
+- ¿Cuánto gasta en promedio un cliente por compra (ticket promedio)?
+- ¿Qué ciudad compra más?
+- ¿Cuál es el producto más vendido por unidades?
+- ¿Cuáles son los tres productos que más dinero generan?
+- ¿Cómo le fue a la tienda un día específico?
+
+## Estructura
+- `src/datos.js`: historial de ventas.
+- `src/analitica.js`: funciones de análisis.
+- `src/reporte.js`: reporte por consola.
+- `bitacora.md`: diccionario de datos, casos borde, pseudocódigo, trazas y depuración.

@@ -144,3 +144,16 @@ module.exports = {
   topProductosPorValor,
   rankingProductosPorUnidades,
 };
+
+function ventasDelDia(ventas, fecha) {
+  const buscada = String(fecha).trim();
+  const delDia = ventas.filter((venta) => venta.fecha === buscada);
+  return {
+    fecha: buscada,
+    registros: delDia.length,
+    ventasValidas: delDia.filter((venta) => venta.cantidad > 0).length,
+    unidades: unidadesVendidas(delDia),
+    total: totalVendido(delDia),
+    ticketPromedio: ticketPromedio(delDia), 
+  };
+}

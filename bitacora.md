@@ -131,3 +131,36 @@ Resultado a mano: **venta id 10 (Origen Huila 500 g, Pereira, valor 168000)**. C
 
 ### Resultado de verificar.js
 (Pega aquí la salida real de `node src/verificar.js`; todas las líneas deben decir OK.)
+
+## MiniReto 4: Depuración de los errores reportados por la gerente
+
+Nota: no se tiene la versión preliminar del compañero. Se reconstruyó en `src/depuracion.js`
+a partir de los síntomas descritos y se reprodujeron ambos errores.
+
+### Error 1: "Bogotá aparecía dos veces"
+- **Síntoma:** en el total por ciudad aparecían dos filas de Bogotá.
+- **Entrada que lo produce:** datos con la ciudad escrita distinto: "Bogotá" y "Bogotá " (espacio
+  al final). Con la muestra original ocurre lo mismo con "Medellín" y "medellín" (id 5).
+- **Hipótesis:** las claves del objeto se construyen con el texto crudo de la ciudad, y "Bogotá"
+  y "Bogotá " son cadenas distintas para JavaScript.
+- **Prueba realizada:** se imprimieron las claves con `JSON.stringify(Object.keys(grupos))`, que
+  deja ver el espacio sobrante: `"Bogotá "`.
+- **Causa:** agrupar sin normalizar el nombre de la ciudad.
+- **Corrección:** `normalizarCiudad` (trim, toLowerCase, primera letra en mayúscula) antes de
+  usar la ciudad como clave. Demostración: `totalPorCiudad` devuelve exactamente cuatro claves
+  con los datos originales y también con el registro de prueba "Bogotá ".
+
+### Error 2: "El ticket promedio daba NaN al filtrar un día sin ventas"
+- **Síntoma:** el ticket promedio mostraba NaN.
+- **Entrada que lo produce:** un arreglo vacío, por ejemplo las ventas del 2026-09-07.
+- **Hipótesis:** se está dividiendo 0 entre 0, porque el total y la cantidad de ventas son 0.
+- **Prueba realizada:** `console.log(sinVentas.length)` mostró 0, y `0 / 0` en la consola de
+  Node da NaN.
+- **Causa:** dividir entre la cantidad de ventas sin comprobar que sea mayor que 0.
+- **Corrección:** `ticketPromedio` cuenta las ventas válidas (cantidad > 0) y, si son 0,
+  devuelve 0 antes de dividir. Demostración: `ventasDelDia(ventas, "2026-09-07")` devuelve
+  ceros y el reporte muestra un mensaje claro.
+
+### Verificación final
+- `node src/reporte.js | findstr /i "NaN undefined"` (Windows) o
+  `node src/reporte.js | grep -E "NaN|undefined"` (Mac/Linux) no devuelve ninguna línea.

@@ -157,3 +157,32 @@ function ventasDelDia(ventas, fecha) {
     ticketPromedio: ticketPromedio(delDia), 
   };
 }
+
+function clientesRecurrentes(ventas) {
+  const recurrentes = [];
+  for (let i = 0; i < ventas.length; i++) {
+    for (let j = i + 1; j < ventas.length; j++) {
+      if (
+        ventas[i].cliente === ventas[j].cliente &&
+        !recurrentes.includes(ventas[i].cliente)
+      ) {
+        recurrentes.push(ventas[i].cliente);
+      }
+    }
+  }
+  return recurrentes;
+}
+
+function clientesRecurrentesRapido(ventas) {
+  const conteo = {};
+  for (const venta of ventas) {
+    conteo[venta.cliente] = (conteo[venta.cliente] || 0) + 1;
+  }
+  const recurrentes = [];
+  for (const [cliente, veces] of Object.entries(conteo)) {
+    if (veces > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+  return recurrentes;
+}

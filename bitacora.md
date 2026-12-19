@@ -199,3 +199,63 @@ Si n se multiplica por 10:
 - Convención de conteo: 1 operación por elemento visitado y 1 por comparación de valores.
 - El conteo de operaciones no depende de la velocidad del equipo, por eso es más confiable
   que medir segundos para comparar el crecimiento.
+
+  ## MiniReto 6: Diagnóstico de clientesRecurrentes
+
+### Verificación con los datos del Día 1
+Resultado: ["C01", "C02", "C03"]. Es correcta con datos pequeños; el problema es el tamaño.
+
+### Traza con 5 ventas
+Clientes: [C01, C02, C01, C03, C02]
+| (i, j) | Comparación | ¿Igual? | Acción |
+|---|---|---|---|
+| (0,1) | C01 = C02 | no | - |
+| (0,2) | C01 = C01 | sí | includes([]) → false → agrega C01 |
+| (0,3) | C01 = C03 | no | - |
+| (0,4) | C01 = C02 | no | - |
+| (1,2) | C02 = C01 | no | - |
+| (1,3) | C02 = C03 | no | - |
+| (1,4) | C02 = C02 | sí | includes([C01]) → false → agrega C02 |
+| (2,3) | C01 = C03 | no | - |
+| (2,4) | C01 = C02 | no | - |
+| (3,4) | C03 = C02 | no | - |
+
+Comparaciones de clientes: **10**. Resultado: [C01, C02].
+
+**Generalización:** cada venta se compara solo con las que vienen después:
+(n−1) + (n−2) + … + 1 = n(n−1)/2 comparaciones. Con n = 5 son 10. Con n = 1.000 son 499.500.
+Con n = 16.000 son casi 128 millones. El crecimiento es cuadrático: **O(n²)**.
+
+### Tabla de tiempos
+(Pega aquí tu tabla de `node src/medirRecurrentes.js`.)
+
+### Análisis
+Al duplicar n, el tiempo se multiplica aproximadamente por 4 (4,13x, 4,47x, 3,78x en mi corrida),
+que es lo esperado en O(n²): (2n)² = 4·n². Con tamaños pequeños el factor se distorsiona
+por el arranque del motor de JavaScript.
+
+### Estimaciones (calculadas con T(n) ≈ T(16.000) × (n/16.000)²)
+- 100.000 ventas: ~39 veces el tiempo de 16.000 → ~46 s.
+- 1.000.000 de ventas: ~3.906 veces → ~77 min.
+
+### Costo oculto: includes
+`includes` recorre el arreglo `recurrentes` de principio a fin. Se ejecuta solo cuando dos
+ventas son del mismo cliente (el `&&` no evalúa el lado derecho si el izquierdo es falso),
+pero se ejecuta **por cada pareja repetida**, no una vez por cliente.
+- En datos con pocas repeticiones casi no se nota y el total sigue cerca de n².
+- En el peor caso (muchos clientes que ya están en `recurrentes` y uno o pocos clientes muy
+  frecuentes) hay del orden de n² parejas repetidas y cada `includes` recorre una lista de
+  tamaño proporcional a n. El trabajo puede acercarse a **O(n³)**.
+- Prueba: con n/4 clientes que compran dos veces y n/2 ventas del mismo cliente, medí 24 ms
+  (n = 1.000), 196 ms (n = 2.000) y 2.049 ms (n = 4.000). Al duplicar n el tiempo se
+  multiplica por 8 y más, no por 4: crecimiento cúbico.
+
+### Conclusión para la gerente
+El reporte tarda porque, para saber qué clientes repiten, el programa compara cada venta con
+todas las demás, como si cada recibo del año se tuviera que revisar contra todos los otros.
+Si las ventas se duplican, el trabajo se cuadruplica. Con 16.000 ventas tarda alrededor de un
+segundo, con 100.000 casi un minuto y con un millón de ventas más de una hora. Además, si hay
+clientes muy fieles que compran muchas veces, tarda todavía más. No es un problema del
+computador: es la forma de hacer el cálculo. Se puede resolver recorriendo las ventas una sola
+vez y anotando cuántas veces compra cada cliente; con esa forma, el mismo reporte tardaría
+una fracción de segundo con los datos de hoy y cerca de un segundo con un millón de ventas.

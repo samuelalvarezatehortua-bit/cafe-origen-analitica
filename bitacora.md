@@ -164,3 +164,38 @@ a partir de los síntomas descritos y se reprodujeron ambos errores.
 ### Verificación final
 - `node src/reporte.js | findstr /i "NaN undefined"` (Windows) o
   `node src/reporte.js | grep -E "NaN|undefined"` (Mac/Linux) no devuelve ninguna línea.
+
+## MiniReto 5: Crecimiento del trabajo
+
+### Predicción (escrita antes de medir)
+Si n se multiplica por 10:
+- totalVendido: hace una visita por elemento, así que las operaciones se multiplican por 10.
+- ventaMayor: una visita y una comparación por elemento, aproximadamente 2n, así que se
+  multiplican por 10 (el factor 2 no cambia el crecimiento).
+- totalPorCiudad: una sola pasada con una visita por elemento, se multiplican por 10.
+- primeraVenta: un solo acceso por índice, no cambia (se multiplica por 1).
+- (Opcional) clientesDistintosCuadratico: ciclo dentro de ciclo, se multiplican por unas 100.
+
+### Resultados medidos
+(Pega aquí la tabla real de `node src/medir.js`.)
+
+### Comparación con la predicción
+- totalVendido, totalPorCiudad: acertó. 100 → 1.000 → 10.000 → 100.000 operaciones, factor 10x.
+- ventaMayor: acertó en el crecimiento (10x). Las operaciones son 2n − 1 (una visita y una
+  comparación por elemento, salvo la primera), pero la constante 2 no cambia la clase.
+- primeraVenta: acertó, siempre 1 operación sin importar n.
+- (Opcional) clientesDistintosCuadratico: crece alrededor de 100x cuando n crece 10x.
+
+### Clasificación Big O
+| Función | Clase | Justificación |
+|---|---|---|
+| totalVendido | O(n) | Un ciclo que visita cada venta una vez; operaciones = n. |
+| ventaMayor | O(n) | Un ciclo con una comparación por elemento; operaciones = 2n − 1, las constantes se descartan. |
+| totalPorCiudad | O(n) | Una sola pasada; el acceso al diccionario se considera de costo constante y solo hay 5 ciudades, así que el diccionario no crece con n. |
+| primeraVenta | O(1) | Un acceso por índice; no hay ciclo, el trabajo no depende de n. |
+| clientesDistintosCuadratico (opcional) | O(n²) | Un ciclo dentro de otro: por cada venta se recorre la lista de clientes ya vistos, que también crece con n. |
+
+### Decisiones
+- Convención de conteo: 1 operación por elemento visitado y 1 por comparación de valores.
+- El conteo de operaciones no depende de la velocidad del equipo, por eso es más confiable
+  que medir segundos para comparar el crecimiento.

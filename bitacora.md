@@ -106,4 +106,28 @@ Resultado a mano: **venta id 10 (Origen Huila 500 g, Pereira, valor 168000)**. C
 
 ### Verificación adicional
 - ticketPromedio: 985000 / 11 ventas válidas = 89545.45 (la id 8 se excluye).
-- ventasPorCiudad "Medellín": ids 1, 4, 5, 11 → 84000 + 42000 + 135000 + 95000 = 356000.
+- ventasPorCiudad "Medellín": ids 1, 4, 5, 11 → 84000 + 42000 + 135000 + 95000 = 356000.}
+
+## MiniReto 3: Métodos de arreglo, agrupaciones y rankings
+
+### Preguntas de la sesión por función
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| totalVendidoM | todas las ventas | nada | cada venta → su valor (map) | suma de valores (reduce, inicio 0) | no agrupa |
+| unidadesVendidasM | todas las ventas | nada | cada venta → su cantidad (map) | suma de cantidades (reduce, inicio 0) | no agrupa |
+| ventasPorCiudadM | todas las ventas | las de la ciudad buscada, normalizada (filter) | cada venta filtrada → su valor (map) | suma de valores (reduce, inicio 0) | no agrupa |
+| totalPorCiudad | todas las ventas | nada | cada venta → su valor | suma por ciudad (reduce, inicio {}) | clave = ciudad normalizada en un objeto |
+| unidadesPorProducto | todas las ventas | nada | cada venta → su cantidad | suma por producto (reduce, inicio {}) | clave = nombre del producto |
+| topProductosPorValor | todas las ventas, luego los grupos | nada (el corte lo hace slice) | de pares [producto, valor] a objetos {producto, valor} (map) | valor por producto (reduce, inicio {}) | clave = producto; luego sort descendente y slice(0, k) |
+
+### Decisiones
+- `reduce` siempre lleva valor inicial (0 o {}). Sin él, un arreglo vacío lanzaría un error.
+- `sort` modifica el arreglo en el que se llama. Se ordena una copia (`[...lista]`) y nunca `ventas`.
+- La normalización de ciudades se centraliza en `normalizarCiudad` (trim, toLowerCase y primera
+  letra en mayúscula), así "medellín" y "Medellín" caen en el mismo grupo.
+- `topProductosPorValor` con `k <= 0` devuelve `[]`. Con `k` mayor que la cantidad de productos
+  devuelve todos. Si hay empate de valor, `sort` es estable y se respeta el orden de aparición.
+- La versión con ciclos se conserva como referencia para comparar en `verificar.js`.
+
+### Resultado de verificar.js
+(Pega aquí la salida real de `node src/verificar.js`; todas las líneas deben decir OK.)
